@@ -4,19 +4,28 @@
 /**
  * Membuat kelas baru di database.
  * Digunakan oleh guru.
+ * DIPERBARUI: Menambahkan parameter $mapel_id.
  */
-function createKelas($pdo, $nama_kelas, $kode_kelas, $guru_id) {
-    $sql = "INSERT INTO kelas (nama_kelas, kode_kelas, guru_id) VALUES (?, ?, ?)";
+function createKelas($pdo, $nama_kelas, $kode_kelas, $guru_id, $mapel_id) {
+    // DIPERBARUI: Query sekarang menyertakan mapel_id
+    $sql = "INSERT INTO kelas (nama_kelas, kode_kelas, guru_id, mapel_id) VALUES (?, ?, ?, ?)";
     $stmt = $pdo->prepare($sql);
-    return $stmt->execute([$nama_kelas, $kode_kelas, $guru_id]);
+    // DIPERBARUI: $mapel_id ditambahkan ke execute
+    return $stmt->execute([$nama_kelas, $kode_kelas, $guru_id, $mapel_id]);
 }
 
 /**
  * Mengambil semua kelas yang diajar oleh seorang guru.
  * Digunakan di dashboard guru.
+ * DIPERBARUI: Menambahkan LEFT JOIN untuk mengambil nama mapel.
  */
 function getKelasByGuru($pdo, $guru_id) {
-    $sql = "SELECT id, nama_kelas, kode_kelas FROM kelas WHERE guru_id = ? ORDER BY id DESC";
+    // DIPERBARUI: Query sekarang mengambil nama_mapel
+    $sql = "SELECT k.id, k.nama_kelas, k.kode_kelas, m.nama_mapel 
+            FROM kelas k
+            LEFT JOIN mapel m ON k.mapel_id = m.id
+            WHERE k.guru_id = ? 
+            ORDER BY k.id DESC";
     $stmt = $pdo->prepare($sql);
     $stmt->execute([$guru_id]);
     return $stmt->fetchAll();
@@ -25,12 +34,15 @@ function getKelasByGuru($pdo, $guru_id) {
 /**
  * Mengambil semua kelas yang diikuti oleh seorang siswa.
  * Digunakan di dashboard siswa.
+ * DIPERBARUI: Menambahkan LEFT JOIN untuk mengambil nama mapel.
  */
 function getJoinedKelasBySiswa($pdo, $siswa_id) {
-    $sql = "SELECT k.id, k.nama_kelas, u.nama AS nama_guru
+    // DIPERBARUI: Query sekarang mengambil nama_mapel
+    $sql = "SELECT k.id, k.nama_kelas, u.nama AS nama_guru, m.nama_mapel
             FROM kelas_siswa ks
             JOIN kelas k ON ks.kelas_id = k.id
             JOIN users u ON k.guru_id = u.id
+            LEFT JOIN mapel m ON k.mapel_id = m.id
             WHERE ks.siswa_id = ?
             ORDER BY k.id DESC";
     $stmt = $pdo->prepare($sql);
@@ -40,7 +52,7 @@ function getJoinedKelasBySiswa($pdo, $siswa_id) {
 
 /**
  * Mencari sebuah kelas berdasarkan kode uniknya.
- * Digunakan saat siswa mencoba bergabung ke kelas.
+ * (Fungsi ini sudah benar, tidak perlu diubah)
  */
 function getKelasByKode($pdo, $kode_kelas) {
     $sql = "SELECT id FROM kelas WHERE kode_kelas = ?";
@@ -51,7 +63,7 @@ function getKelasByKode($pdo, $kode_kelas) {
 
 /**
  * Mengecek apakah seorang siswa sudah terdaftar di sebuah kelas.
- * Mencegah data duplikat saat siswa bergabung.
+ * (Fungsi ini sudah benar, tidak perlu diubah)
  */
 function isSiswaEnrolled($pdo, $kelas_id, $siswa_id) {
     $sql = "SELECT id FROM kelas_siswa WHERE kelas_id = ? AND siswa_id = ?";
@@ -61,7 +73,8 @@ function isSiswaEnrolled($pdo, $kelas_id, $siswa_id) {
 }
 
 /**
- * Mendaftarkan siswa ke dalam kelas (memasukkan data ke tabel kelas_siswa).
+ * Mendaftarkan siswa ke dalam kelas.
+ * (Fungsi ini sudah benar, tidak perlu diubah)
  */
 function enrollSiswa($pdo, $kelas_id, $siswa_id) {
     $sql = "INSERT INTO kelas_siswa (kelas_id, siswa_id) VALUES (?, ?)";

@@ -5,7 +5,8 @@ session_start();
 require_once '../config/database.php';
 
 // Fungsi bantuan untuk membuat kode unik
-function generateUniqueCode($length = 6) {
+function generateUniqueCode($length = 6)
+{
     $characters = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     $code = '';
     for ($i = 0; $i < $length; $i++) {
@@ -16,31 +17,39 @@ function generateUniqueCode($length = 6) {
 
 $action = $_GET['action'] ?? '';
 
-// =============================================
-// --- AKSI UNTUK MEMBUAT KELAS (GURU) ---
-// =============================================
-if ($action == 'create' && $_SERVER['REQUEST_METHOD'] == 'POST') {
-    // ... (kode untuk membuat kelas yang sudah ada, tidak perlu diubah)
-    if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] != 'guru') {
-        die("Akses ditolak. Anda bukan guru.");
-    }
-    $nama_kelas = $_POST['nama_kelas'] ?? '';
-    $guru_id = $_SESSION['user_id'];
-    if (empty($nama_kelas)) {
-        die("Nama kelas harus diisi.");
-    }
-    $kode_kelas = generateUniqueCode();
-    try {
-        $sql = "INSERT INTO kelas (nama_kelas, kode_kelas, guru_id) VALUES (?, ?, ?)";
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute([$nama_kelas, $kode_kelas, $guru_id]);
-        header("Location: ../../dashboard.php?status=class_created_success");
-        exit();
-    } catch (PDOException $e) {
-        die("Gagal membuat kelas: " . $e->getMessage());
-    }
-}
+// // --- AKSI MEMBUAT KELAS BARU (GURU) ---
+// if ($action == 'create' && $_SERVER['REQUEST_METHOD'] == 'POST') {
+//     if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] != 'guru') {
+//         die("Akses ditolak.");
+//     }
 
+//     $nama_kelas = $_POST['nama_kelas'] ?? '';
+//     $mapel_id = $_POST['mapel_id'] ?? null; // BARU: Ambil mapel_id
+//     $guru_id = $_SESSION['user_id'];
+
+//     if (empty($nama_kelas) || empty($mapel_id)) {
+//         die("Nama kelas dan mata pelajaran wajib diisi.");
+//     }
+
+//     // Buat kode kelas unik
+//     $kode_kelas = substr(str_shuffle('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'), 0, 6);
+
+//     try {
+//         // BARU: Tambahkan mapel_id ke dalam query INSERT
+//         $sql = "INSERT INTO kelas (nama_kelas, guru_id, mapel_id, kode_kelas) VALUES (?, ?, ?, ?)";
+//         $stmt = $pdo->prepare($sql);
+
+//         // BARU: Tambahkan $mapel_id ke dalam execute
+//         if ($stmt->execute([$nama_kelas, $guru_id, $mapel_id, $kode_kelas])) {
+//             header("Location: ../../dashboard.php?status=class_created_success");
+//             exit();
+//         } else {
+//             die("Gagal membuat kelas.");
+//         }
+//     } catch (PDOException $e) {
+//         die("Database error: " . $e->getMessage());
+//     }
+// }
 // ==========================================================
 // --- AKSI GABUNG KELAS (SISWA) --- KODE BARU ---
 // ==========================================================
@@ -69,7 +78,7 @@ if ($action == 'join' && $_SERVER['REQUEST_METHOD'] == 'POST') {
             header("Location: ../../dashboard.php?status=join_failed_invalid_code");
             exit();
         }
-        
+
         $kelas_id = $kelas['id'];
 
         // 3. Cek apakah siswa sudah terdaftar di kelas ini sebelumnya
@@ -89,7 +98,6 @@ if ($action == 'join' && $_SERVER['REQUEST_METHOD'] == 'POST') {
         // Redirect ke dashboard dengan pesan sukses
         header("Location: ../../dashboard.php?status=join_success");
         exit();
-
     } catch (PDOException $e) {
         die("Gagal bergabung ke kelas: " . $e->getMessage());
     }

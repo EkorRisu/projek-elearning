@@ -52,7 +52,7 @@ if ($action == 'login' && $_SERVER['REQUEST_METHOD'] == 'POST') {
         $_SESSION['user_role'] = $user['role'];
 
         // PERBAIKAN DI SINI: ../../ diubah menjadi ../
-        header("Location: ../dashboard.php"); 
+        header("Location: ../dashboard.php");
         exit();
     } else {
         header("Location: ../views/auth/login.php?status=login_failed");
@@ -66,6 +66,6 @@ if ($action == 'login' && $_SERVER['REQUEST_METHOD'] == 'POST') {
 if ($action == 'logout') {
     session_unset();
     session_destroy();
-    header("Location: ../views/auth/login.php?status=logged_out");
+    header("Location: /?status=logged_out");
     exit();
 }
